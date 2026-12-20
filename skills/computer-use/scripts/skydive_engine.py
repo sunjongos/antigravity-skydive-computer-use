@@ -88,6 +88,11 @@ DEFAULT_BLOCKED_APP_KEYWORDS = [
     "공인인증",
     "인터넷뱅킹",
     "홈택스 결제",
+    "ahnlab",
+    "safe transaction",
+    "touchen",
+    "nprotect",
+    "veraport",
 ]
 
 HIGH_RISK_COMMIT_LABELS = (
@@ -125,38 +130,19 @@ def _get_persistent_mss() -> Any:
 
 
 def _fast_win32_gdi_thumb(left: int, top: int, width: int, height: int, tw: int = 96, th: int = 54) -> Any:
-    """Sub-4ms GDI StretchBlt active-viewport probe for 200+ FPS Skydive delta detection."""
+    """Sub-4ms standard mss viewport probe (avoids raw GetWindowDC(0) to prevent AhnLab Safe Transaction false positives)."""
     import numpy as np
-    import win32con
-    import win32gui
-    import win32ui
 
-    # Sample bounded center/active viewport (max 1280x720 source area) so 4K doesn't copy 33MB over GDI
-    sw = min(width, 1280)
-    sh = min(height, 720)
+    sw = min(width, 640)
+    sh = min(height, 360)
     sx = left + (width - sw) // 2
     sy = top + (height - sh) // 2
-
-    hdesktop = win32gui.GetDesktopWindow()
-    desktop_dc = win32gui.GetWindowDC(hdesktop)
-    img_dc = win32ui.CreateDCFromHandle(desktop_dc)
-    mem_dc = img_dc.CreateCompatibleDC()
-    bmp = win32ui.CreateBitmap()
-    bmp.CreateCompatibleBitmap(img_dc, tw, th)
-    mem_dc.SelectObject(bmp)
-    ctypes.windll.gdi32.SetStretchBltMode(mem_dc.GetSafeHdc(), 3)  # COLORONCOLOR
-    ctypes.windll.gdi32.StretchBlt(
-        mem_dc.GetSafeHdc(), 0, 0, tw, th,
-        img_dc.GetSafeHdc(), sx, sy, sw, sh,
-        win32con.SRCCOPY,
-    )
-    raw = bmp.GetBitmapBits(True)
-    arr = np.frombuffer(raw, dtype=np.uint8).reshape((th, tw, 4))[:, :, :3].astype(np.int16)
-    win32gui.DeleteObject(bmp.GetHandle())
-    mem_dc.DeleteDC()
-    img_dc.DeleteDC()
-    win32gui.ReleaseDC(hdesktop, desktop_dc)
-    return arr
+    sct = _get_persistent_mss()
+    grab = sct.grab({"left": int(sx), "top": int(sy), "width": int(sw), "height": int(sh)})
+    bgra = np.frombuffer(grab.bgra, dtype=np.uint8).reshape((grab.height, grab.width, 4))
+    step_y = max(1, grab.height // th)
+    step_x = max(1, grab.width // tw)
+    return bgra[::step_y, ::step_x, :3][:th, :tw].astype(np.int16)
 
 
 def ensure_dirs() -> None:
@@ -225,11 +211,17 @@ def get_physical_cursor_pos() -> tuple[int, int]:
 
 
 def is_escape_pressed() -> bool:
-    if sys.platform == "win32":
-        VK_ESCAPE = 0x1B
-        state = ctypes.windll.user32.GetAsyncKeyState(VK_ESCAPE)
-        return bool(state & 0x8000)
-    return False
+    """
+    AhnLab Safe Transaction / Korean Banking Security Compatible Emergency Stop:
+    Avoids global `GetAsyncKeyState` polling (which anti-keylogger drivers flag as heuristic MDP)
+    and instead checks top-left corner cursor failsafe (x<=4, y<=4) or explicit stop sentinel file.
+    """
+    stop_sentinel = STATE_DIR / "EMERGENCY_STOP"
+    if stop_sentinel.exists():
+        stop_sentinel.unlink(missing_ok=True)
+        return True
+    cx, cy = get_physical_cursor_pos()
+    return (cx <= 4 and cy <= 4)
 
 
 def launch_hud_nonblocking(label: str, duration_ms: int = 950, box: tuple[int, int, int, int] | None = None) -> None:
