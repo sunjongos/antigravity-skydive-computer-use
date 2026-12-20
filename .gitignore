@@ -1,0 +1,13 @@
+.env
+.env.*
+*.key
+*.pem
+*credentials*
+*token*
+__pycache__/
+*.pyc
+logs/
+.computer_use_backups/
+*.png
+*.jpg
+*.npy

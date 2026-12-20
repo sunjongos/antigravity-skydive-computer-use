@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "default_mode": "allow_safe_desktop",
+  "allowed_apps": [
+    "chrome",
+    "msedge",
+    "notepad",
+    "explorer",
+    "code",
+    "antigravity",
+    "excel",
+    "winword",
+    "powerpnt",
+    "finder",
+    "safari",
+    "notes",
+    "calendar"
+  ],
+  "blocked_apps": [
+    "1password",
+    "bitwarden",
+    "keepass",
+    "authenticator",
+    "google authenticator",
+    "microsoft authenticator",
+    "keychain access",
+    "공인인증",
+    "인터넷뱅킹",
+    "홈택스 결제"
+  ],
+  "redact_2fa_and_passwords": true,
+  "auto_backup_before_file_edit": true,
+  "backup_retention_hours": 24,
+  "mouse_override_threshold_px": 48
+}
