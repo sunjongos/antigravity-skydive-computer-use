@@ -21,9 +21,11 @@
 
 ## 2. 빠른 설치 (Quick Install)
 
-### Windows 11 (4K Per-Monitor DPI V2 완벽 지원)
+### Windows 11 (4K Per-Monitor DPI V2 완벽 지원 — 순수 Python 원클릭 설치 권장)
 ```powershell
-.\install_windows.ps1
+python install_windows.py
+# -> 필수 패키지 설치 + /computer-use & /voice-skydive 글로벌 스킬 복사
+#    + luca_computer MCP 자동 등록 + doctor 자동 검증
 ```
 
 ### macOS Sequoia 15+ (Apple Silicon)
@@ -43,6 +45,10 @@ bash skills/computer-use/scripts/install_macos.sh
    - 클립보드 보존형 초고속 **한글 유니코드 입력** 지원
 2. **`background` 모드 (`--mode background`, 커서 비점유)**:
    - 물리 마우스 커서를 **`0.0 px`** 도 움직이지 않고 Win32 `SendMessage(WM_COMMAND)` / UIA `InvokePattern` / Headless Playwright로 백그라운드 병렬 제어
+3. **`voice-skydive` 핸즈프리 음성 제어 (Antigravity Voice Mode × `/computer-use`)**:
+   - Antigravity App의 **Start Voice Mode** 또는 CLI의 `/voice live`(`F6`)를 켠 상태에서 `/computer-use`를 직접 입력하지 않고 자연어 음성(*"크롬 창 열어 봐"*, *"네이버로 이동해"*, *"마우스 건드리지 말고 백그라운드로..."*)으로 데스크톱을 즉시 제어
+   - `luca_computer` MCP 네이티브 툴 우선 실행 + 1~2문장 구어체 요약 + 실시간 투명 HUD 동시 표시 + 고위험 버튼(전송·결제·삭제) 음성 재확인 게이트
+   - 워크스페이스 상시 규칙 템플릿(`rules/voice-skydive.md`)을 프로젝트 `.agent/rules/`에 복사하면 모든 음성 세션에서 자동 활성화
 
 ---
 
@@ -57,17 +63,23 @@ bash skills/computer-use/scripts/install_macos.sh
 
 ## 5. 디렉토리 구조
 ```text
-├── install_windows.ps1                      # Windows 11 원클릭 글로벌 스킬 설치기
+├── install_windows.py                       # Windows 11 순수 Python 원클릭 설치기 (/computer-use + /voice-skydive + MCP)
+├── install_windows.ps1                      # Windows 11 PowerShell 보조 설치기
 ├── requirements.txt                         # Python 의존성
-├── skills/computer-use/
-│   ├── SKILL.md                             # Antigravity /computer-use 메인 스킬 정의
-│   ├── policy.json                          # 앱 허용/차단 및 백업·마우스 개입 정책
-│   └── scripts/
-│       ├── skydive_engine.py                # v4.6 Turbo 하이브리드 지각·배치·백그라운드 엔진
-│       ├── skydive_hud.py                   # 비차단 투명 HUD & 타겟 링 오버레이
-│       ├── macos_native_bridge.py           # macOS Mail/Notes/Reminders 네이티브 브릿지
-│       └── install_macos.sh                 # macOS Sequoia 15+ 원클릭 설치기
-├── mcp/mcp_computer_chrome.py               # luca_computer MCP V4 서버
+├── rules/
+│   └── voice-skydive.md                     # Antigravity 음성 모드 상시 적용 워크스페이스 규칙 템플릿
+├── skills/
+│   ├── computer-use/
+│   │   ├── SKILL.md                         # Antigravity /computer-use 메인 스킬 정의
+│   │   ├── policy.json                      # 앱 허용/차단 및 백업·마우스 개입 정책
+│   │   └── scripts/
+│   │       ├── skydive_engine.py            # v4.6 Turbo 하이브리드 지각·배치·백그라운드 엔진
+│   │       ├── skydive_hud.py               # 비차단 투명 HUD & 타겟 링 오버레이
+│   │       ├── macos_native_bridge.py       # macOS Mail/Notes/Reminders 네이티브 브릿지
+│   │       └── install_macos.sh             # macOS Sequoia 15+ 원클릭 설치기 (/computer-use + /voice-skydive)
+│   └── voice-skydive/
+│       └── SKILL.md                         # Antigravity 고급 음성(Voice Mode) × Skydive 핸즈프리 스킬
+├── mcp/mcp_computer_chrome.py               # luca_computer MCP V4 서버 (글로벌 스킬 자동 탐색)
 ├── neurosymbolic_gate/                      # JevRouter × Gemini Decision 2 헌법 및 게이트 엔진
 ├── tests/                                   # E2E 및 8종 실환경 성능 벤치마크 스위트
 └── docs/Antigravity_Computer-Use_Skydive_Install_Guide.pdf

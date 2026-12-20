@@ -660,9 +660,15 @@ async def browser_accept_dialog(prompt_text: str = "") -> str:
 # ═══════════════════════════════════════════════
 
 def _load_skydive_engine():
-    skydive_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".agents", "skills", "computer-use", "scripts")
-    if skydive_dir not in sys.path:
-        sys.path.insert(0, skydive_dir)
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    candidates = [
+        os.path.join(os.path.expanduser("~"), ".gemini", "config", "skills", "computer-use", "scripts"),
+        os.path.join(os.path.dirname(base_dir), "skills", "computer-use", "scripts"),
+        os.path.join(base_dir, ".agents", "skills", "computer-use", "scripts"),
+    ]
+    for skydive_dir in candidates:
+        if os.path.isdir(skydive_dir) and skydive_dir not in sys.path:
+            sys.path.insert(0, skydive_dir)
     import skydive_engine
     return skydive_engine
 
